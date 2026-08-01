@@ -1,0 +1,112 @@
+const taskInput = document.getElementById("taskInput");
+const addTaskBtn = document.getElementById("addTaskBtn");
+const taskList = document.getElementById("taskList");
+const taskCount = document.getElementById("taskCount");
+const clearAllBtn = document.getElementById("clearAllBtn");
+
+// Load saved tasks
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+// Display tasks
+function displayTasks() {
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <span class="task-text ${task.completed ? "completed" : ""}">
+                ${task.text}
+            </span>
+            <button class="delete-btn">Delete</button>
+        `;
+
+        // Complete / Uncomplete task
+        const taskText = li.querySelector(".task-text");
+
+        taskText.addEventListener("click", () => {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            displayTasks();
+        });
+
+        // Delete task
+        const deleteBtn = li.querySelector(".delete-btn");
+
+        deleteBtn.addEventListener("click", () => {
+            tasks.splice(index, 1);
+            saveTasks();
+            displayTasks();
+        });
+
+        taskList.appendChild(li);
+    });
+
+    updateTaskCount();
+}
+
+// Add new task
+function addTask() {
+    const text = taskInput.value.trim();
+
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: text,
+        completed: false
+    });
+
+    saveTasks();
+
+    taskInput.value = "";
+
+    displayTasks();
+}
+
+// Save tasks to Local Storage
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// Update task count
+function updateTaskCount() {
+    const remainingTasks = tasks.filter(task => !task.completed).length;
+
+    if (remainingTasks === 1) {
+        taskCount.textContent = "1 task remaining";
+    } else {
+        taskCount.textContent = `${remainingTasks} tasks remaining`;
+    }
+}
+
+// Clear all tasks
+clearAllBtn.addEventListener("click", () => {
+    if (tasks.length === 0) {
+        alert("There are no tasks to clear.");
+        return;
+    }
+
+    const confirmClear = confirm("Are you sure you want to delete all tasks?");
+
+    if (confirmClear) {
+        tasks = [];
+        saveTasks();
+        displayTasks();
+    }
+});
+
+// Add task button
+addTaskBtn.addEventListener("click", addTask);
+
+// Add task using Enter key
+taskInput.addEventListener("keypress", (event) => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// Initial display
+displayTasks();
